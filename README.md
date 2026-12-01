@@ -15,17 +15,21 @@ Measured on the frozen 24-hour dev window (1,440 bars): 1-minute moves are mostl
 
 Long only, one position, deterministic: pure functions of the closes seen so far. No clock, no network, no randomness.
 
-## Dev-window grade (offline simulator, exact integer fill math)
+## Dev-window grade (kit `grade-local`, `--driver process`, verified)
 
 | Metric | Value |
 | --- | --- |
-| Net PnL | **+10.74 USDC** |
-| Trades | 227 |
+| Net PnL | **+10.738144 USDC** (return +1.07%) |
+| Net PnL at 2x fees | +0.140234 USDC |
+| Trades | 227 (win rate 0.173) |
 | Max drawdown | 1.30% |
-| Fees paid | 10.56 USDC |
-| Guardrails | 31 trades in the slowest 240-bar block (min 20), drawdown 1.30% (max 25%) |
+| Fees paid | 10.558551 USDC |
+| Rejected orders | 0 |
+| Guardrails | met (trades, drawdown) |
+| Determinism | L1 regrade reproduced byte for byte |
+| Action log | sha256 `250958aeb0510e785780de2d7b706ad7c39d42f5c3d604d4a47e27056076ed22` |
 
-(Official kit `grade-local` result to be added after verification.)
+Slowest 240-bar block of the dev window (offline simulator, exact integer fill math): 31 trades (min 20), worst block PnL -$6.20. Offline simulator and `grade-local` agree to the cent (+$10.74).
 
 ## Run it
 

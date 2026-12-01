@@ -73,7 +73,12 @@ await runBars({
   onBatch(state: BarsState, batch: Batch) {
     if (state.warmingUp) return [];
     const bar = batch.bars.find((b) => b.symbol === SYMBOL);
-    // Reconcile the scout slice from this batch's fills first.
+    if (bar === undefined) return [];
+    const priceScale = state.symbols.get(SYMBOL)?.price_scale ?? 5;
+    const close = Number(BigInt(bar.c)) / 10 ** priceScale;
+    if (!Number.isFinite(close) || close <= 0) return [];
+    // Reconcile this batch's fills: the scout slice, the core flag, and the
+    // core's peak (a core buy filled here starts its peak at this close).
     for (const f of batch.fills) {
       if (f.status !== 'filled') continue;
       if (f.client_id.startsWith('s')) {
@@ -83,21 +88,11 @@ await runBars({
       } else if (f.client_id.startsWith('c')) {
         if (f.side === 'buy') {
           coreOn = true;
+          corePeak = close;
         } else {
           coreOn = false;
           scoutQty = 0n;
         }
-      }
-    }
-    if (bar === undefined) return [];
-    const priceScale = state.symbols.get(SYMBOL)?.price_scale ?? 5;
-    const close = Number(BigInt(bar.c)) / 10 ** priceScale;
-    if (!Number.isFinite(close) || close <= 0) return [];
-
-    // A core buy filled on this batch: the peak starts at this close.
-    for (const f of batch.fills) {
-      if (f.status === 'filled' && f.client_id.startsWith('c') && f.side === 'buy') {
-        corePeak = close;
       }
     }
 
